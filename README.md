@@ -1,7 +1,6 @@
 # E.M.P.A.P.E
 
-Stack: **Flask + SQLite + Jinja2 + HTML/CSS/JS vanilla**. Sin Node, sin build,
-sin base de datos externa que administrar.
+Stack: **Flask + SQLite + Jinja2 + HTML/CSS/JS vanilla**.
 
 ---
 
