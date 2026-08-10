@@ -1,0 +1,59 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+{% if not located and not unlocated %}
+  <p class="empty">Todavía no hay contenidos en esta página.</p>
+{% else %}
+
+  {% if located %}
+    <div id="mapa-geo" class="mapa-geo"></div>
+  {% else %}
+    <p class="empty">Ningún contenido de esta página tiene ubicación asignada todavía.</p>
+  {% endif %}
+
+  {% if unlocated %}
+    <section class="sin-ubicacion">
+      <h3>Sin ubicación</h3>
+      <ul>
+        {% for c in unlocated %}
+          <li><a href="{{ url_for('view_content', content_id=c.id) }}">{{ c.title }}</a> — {{ c.author.username }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+{% endif %}
+
+{% if located %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  const points = {{ located_json | safe }};
+  const map = L.map('mapa-geo', { scrollWheelZoom: false });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(map);
+
+  const dotIcon = L.divIcon({
+    className: 'mapa-punto',
+    html: '<span></span>',
+    iconSize: [8, 8],
+    iconAnchor: [4, 4],
+  });
+
+  const markers = points.map((p) => {
+    const m = L.marker([p.lat, p.lng], { icon: dotIcon }).addTo(map);
+    m.bindTooltip(p.title, { direction: 'top', offset: [0, -6] });
+    m.on('click', () => { window.location.href = p.url; });
+    return m;
+  });
+
+  if (markers.length === 1) {
+    map.setView([points[0].lat, points[0].lng], 12);
+  } else {
+    map.fitBounds(L.featureGroup(markers).getBounds(), { padding: [30, 30] });
+  }
+})();
+</script>
+{% endif %}

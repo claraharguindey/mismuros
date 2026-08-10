@@ -1,0 +1,15 @@
+<div class="glosario">
+  {% if not glossary %}
+    <p class="empty">Todavía no hay palabras clave en esta página.</p>
+  {% endif %}
+  {% for entry in glossary %}
+    <section class="glosario-entrada">
+      <h3>{{ entry.tag.name }} ({{ entry.contents | length }} item{{ 's' if entry.contents | length != 1 else '' }})</h3>
+      <ul>
+        {% for c in entry.contents %}
+          <li><a href="{{ url_for('view_content', content_id=c.id) }}">{{ c.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>

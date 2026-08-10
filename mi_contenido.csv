@@ -1,0 +1,7 @@
+page,title,body,tags,author,image,latitude,longitude
+Archivo,Memoria y archivo,"<p>Un primer texto de ejemplo sobre memoria y archivo.</p>",memoria | archivo,ana,,,
+Archivo,Documentos encontrados,"Texto en varias líneas.
+
+Este es el segundo párrafo, en texto plano.",archivo | fotografía,ana,,,
+Archivo,El archivo doméstico,"<p>Otro contenido de ejemplo.</p>",memoria | doméstico,bea,,,
+Archivo,Plaza Mayor de Madrid,"<p>Contenido con ubicación geográfica de ejemplo.</p>",lugar | madrid,bea,,40.4155,-3.7074

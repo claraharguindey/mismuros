@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block pageselector %}
+<form class="page-select-form">
+  <select name="_go" onchange="window.location.href=this.value">
+    {% for p in pages %}
+      <option value="{{ url_for('view_page', page_id=p.id, view=view) }}" {% if p.id == page.id %}selected{% endif %}>{{ p.title }} ({{ p.item_count }} item{{ 's' if p.item_count != 1 else '' }})</option>
+    {% endfor %}
+  </select>
+</form>
+{% endblock %}
+
+{% block content %}
+<section class="view-switch">
+  {% for v in ["cajas", "diagrama", "mapa", "glosario"] %}
+    <a href="{{ url_for('view_page', page_id=page.id, view=v) }}" class="{{ 'active' if v == view else '' }}">{{ v }}</a>
+  {% endfor %}
+</section>
+
+{% if page.description %}
+<p class="page-description">{{ page.description }}</p>
+{% endif %}
+
+{% if view == "cajas" %}
+  {% include "partials/cajas.html" %}
+{% elif view == "diagrama" %}
+  {% include "partials/graph.html" %}
+{% elif view == "mapa" %}
+  {% include "partials/mapa.html" %}
+{% elif view == "glosario" %}
+  {% include "partials/glosario.html" %}
+{% endif %}
+{% endblock %}

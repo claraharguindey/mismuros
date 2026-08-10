@@ -1,0 +1,32 @@
+<div class="plantbed" id="plantbed">
+  {% if not contents %}
+    <p class="empty">Todavía no hay contenidos en esta página.</p>
+  {% endif %}
+  {% for c in contents %}
+    <article class="item">
+      <h2><a href="{{ url_for('view_content', content_id=c.id) }}">{{ c.title }}</a></h2>
+      {% if c.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' + c.image_filename) }}" alt="">
+      {% endif %}
+      <p class="excerpt">{{ c.excerpt() }}</p>
+      {% if c.tags %}
+        <p class="tags">
+          {% for t in c.tags %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </p>
+      {% endif %}
+      <p class="meta">
+        — {{ c.author.username }}
+        {% if user and user.id == c.author_id %}
+          · <a href="{{ url_for('edit_content', content_id=c.id) }}">editar</a>
+          · <form method="post" action="{{ url_for('delete_content', content_id=c.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este contenido?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button">eliminar</button>
+            </form>
+        {% endif %}
+      </p>
+    </article>
+  {% endfor %}
+</div>
+{% if contents %}
+<script src="{{ url_for('static', filename='js/plantbed.js') }}"></script>
+{% endif %}

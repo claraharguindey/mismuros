@@ -1,0 +1,10 @@
+<div class="graph-wrap">
+{% if not graph.nodes %}
+  <p class="empty">Todavía no hay contenidos ni palabras clave en esta página.</p>
+{% else %}
+  <div id="diagram-root" class="graph"></div>
+  <script src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
+  <script>window.__DIAGRAM_DATA__ = {{ graph_json | safe }};</script>
+  <script src="{{ url_for('static', filename='js/diagram.js') }}"></script>
+{% endif %}
+</div>

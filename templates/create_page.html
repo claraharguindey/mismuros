@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Nueva página{% endblock %}
+{% block content %}
+<h1>Nueva página</h1>
+<form method="post" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Título
+    <input type="text" name="title" required maxlength="200" autofocus>
+  </label>
+  <label>Descripción (opcional)
+    <textarea name="description" maxlength="500" rows="3"></textarea>
+  </label>
+  <button type="submit">crear página</button>
+</form>
+{% endblock %}

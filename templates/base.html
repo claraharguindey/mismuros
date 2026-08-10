@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Archivo{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      {% block pageselector %}{% endblock %}
+
+      <span id="online-count" class="online-count"></span>
+
+      {% if page %}
+      <button
+        type="button"
+        id="enable-notifications"
+        class="link-button notif-toggle"
+        style="display: none"
+      >
+        avisarme de contenido nuevo
+      </button>
+      {% endif %}
+
+      <nav class="actions">
+        {% if user %}
+        <a
+          href="{{ url_for('new_content') }}{% if page %}?page_id={{ page.id }}{% endif %}"
+          >crear contenido</a
+        >
+        <a href="{{ url_for('new_page') }}">crear página</a>
+        <form
+          method="post"
+          action="{{ url_for('logout') }}"
+          class="inline-form"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="link-button">
+            salir ({{ user.username }})
+          </button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('login') }}">entrar</a>
+        <a href="{{ url_for('register') }}">registrarse</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages() %} {% if messages %}
+    <div class="modal-overlay" id="error-modal">
+      <div
+        class="modal-box"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="error-modal-title"
+      >
+        <h2 id="error-modal-title">⚠ Aviso</h2>
+        {% for m in messages %}
+        <p>{{ m }}</p>
+        {% endfor %}
+        <button type="button" id="error-modal-close" class="link-button">
+          cerrar
+        </button>
+      </div>
+    </div>
+    {% endif %} {% endwith %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <script src="{{ url_for('static', filename='js/presence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/modal.js') }}"></script>
+    {% if page %}
+    <script>
+      window.__PAGE_ID__ = {{ page.id }};
+    </script>
+    <script src="{{ url_for('static', filename='js/notify.js') }}"></script>
+    {% endif %}
+  </body>
+</html>

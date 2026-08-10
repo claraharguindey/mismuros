@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ content.title }}{% endblock %}
+
+{% block pageselector %}
+<a href="{{ url_for('view_page', page_id=page.id) }}">← {{ page.title }}</a>
+{% endblock %}
+
+{% block content %}
+<article class="detail md">
+  <h1>{{ content.title }}</h1>
+
+  {% if content.image_filename %}
+    <img src="{{ url_for('static', filename='uploads/' + content.image_filename) }}" alt="">
+  {% endif %}
+
+  <div class="detail-body">{{ content.body_html | safe }}</div>
+
+  {% if content.tags %}
+    <p class="tags">
+      {% for t in content.tags %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+  {% endif %}
+
+  <p class="meta">
+    — {{ content.author.username }}
+    {% if user and user.id == content.author_id %}
+      · <a href="{{ url_for('edit_content', content_id=content.id) }}">editar</a>
+      · <form method="post" action="{{ url_for('delete_content', content_id=content.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este contenido?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-button">eliminar</button>
+        </form>
+    {% endif %}
+  </p>
+</article>
+{% endblock %}
