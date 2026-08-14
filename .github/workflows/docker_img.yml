@@ -5,7 +5,7 @@ on:
 env:
     CONTEXT_DIR: './'
     DOCKERFILE: Dockerfile
-    CAPROVER_APP: promesa
+    CAPROVER_APP: empape
     IMAGE_NAME: ${{secrets.CAPROVER_REGISTRY_USER}}/${{ github.repository}}:${{ github.sha }}
 jobs:
   deploy_new_version:
