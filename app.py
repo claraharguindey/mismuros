@@ -1,6 +1,7 @@
 import json
 import os
 import secrets
+import click
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -520,5 +521,20 @@ def build_glossary(contents):
 
 app = create_app()
 
+@app.cli.command("crear-admin")
+@click.argument("username")
+@click.argument("email")
+@click.argument("password")
+def crear_admin(username, email, password):
+    with app.app_context():
+        u = User(
+            username=username,
+            email=email,
+            password_hash=generate_password_hash(password)
+        )
+        db.session.add(u)
+        db.session.commit()
+        print(f"Usuaria {username} creada.")
+        
 if __name__ == "__main__":
     app.run(debug=True)
