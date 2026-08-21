@@ -6,7 +6,7 @@
   {% if user %}
     <p><a href="{{ url_for('new_page') }}">crear la primera página</a></p>
   {% else %}
-    <p><a href="{{ url_for('register') }}">regístrate</a> para crear la primera página.</p>
+    <p><a href="{{ url_for('login') }}">entra</a> para crear la primera página.</p>
   {% endif %}
 </div>
 {% endblock %}
