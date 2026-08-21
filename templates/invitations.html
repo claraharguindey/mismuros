@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Invitaciones{% endblock %}
+{% block content %}
+<h1>Invitaciones</h1>
+
+<form method="post" action="{{ url_for('create_invitation') }}" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Email de la persona invitada
+    <input type="email" name="email" required maxlength="255" autofocus>
+  </label>
+  <button type="submit">generar enlace</button>
+</form>
+
+{% if invitations %}
+  <table style="margin-top: 2em; border-collapse: collapse; width: 100%;">
+    <thead>
+      <tr>
+        <th style="text-align: left; padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.2);">Email</th>
+        <th style="text-align: left; padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.2);">Estado</th>
+        <th style="text-align: left; padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.2);">Enlace</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invitations %}
+      <tr>
+        <td style="padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.08);">{{ inv.email }}</td>
+        <td style="padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.08); color: {% if inv.used %}rgba(0,0,0,0.4){% else %}#4f5cd6{% endif %};">
+          {% if inv.used %}usada{% else %}pendiente{% endif %}
+        </td>
+        <td style="padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.08);">
+          {% if not inv.used %}
+            <a href="{{ inv.link }}">{{ inv.link }}</a>
+          {% else %}
+            <span style="color: rgba(0,0,0,0.4);">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="empty" style="margin-top: 1.5em;">Todavía no hay invitaciones.</p>
+{% endif %}
+{% endblock %}

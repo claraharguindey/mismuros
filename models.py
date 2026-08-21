@@ -8,7 +8,6 @@ def now():
     return datetime.now(timezone.utc)
 
 
-# Tabla de asociación contenido <-> tag (muchos a muchos)
 content_tags = db.Table(
     "content_tags",
     db.Column("content_id", db.Integer, db.ForeignKey("content.id", ondelete="CASCADE"), primary_key=True),
@@ -77,3 +76,14 @@ class Presence(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     session_key = db.Column(db.String(32), unique=True, nullable=False, index=True)
     last_seen = db.Column(db.DateTime(timezone=True), default=now, onupdate=now, index=True)
+
+
+class Invitation(db.Model):
+    """Invitación de registro: cada participante recibe un enlace único con
+    su token. Solo quien tenga el token y el email correspondiente puede
+    crear una cuenta. Una vez usada, la invitación queda bloqueada."""
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    email = db.Column(db.String(255), nullable=False)
+    used = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=now)

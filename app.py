@@ -9,7 +9,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import text
 
 from config import Config
-from models import db, User, Page, Content, Tag, Presence
+from models import db, User, Page, Content, Tag, Presence, Invitation
 from utils import (
     current_user, login_required, get_csrf_token, validate_csrf,
     sanitize_html, slugify, save_image,
@@ -155,6 +155,13 @@ def create_app():
     def register():
         if session.get("user_id"):
             return redirect(url_for("index"))
+
+        token = request.args.get("token") or request.form.get("token")
+        invitation = Invitation.query.filter_by(token=token, used=False).first() if token else None
+
+        if not invitation:
+            return render_template("register.html", invalid_token=True)
+
         if request.method == "POST":
             validate_csrf()
             username = request.form.get("username", "").strip()
@@ -162,10 +169,10 @@ def create_app():
             password = request.form.get("password", "")
 
             error = None
-            if not (3 <= len(username) <= 60):
+            if email != invitation.email:
+                error = "El email no coincide con el de la invitación."
+            elif not (3 <= len(username) <= 60):
                 error = "El nombre de usuaria debe tener entre 3 y 60 caracteres."
-            elif "@" not in email or len(email) > 255:
-                error = "Introduce un email válido."
             elif len(password) < 8:
                 error = "La contraseña debe tener al menos 8 caracteres."
             elif User.query.filter_by(username=username).first():
@@ -175,15 +182,16 @@ def create_app():
 
             if error:
                 flash(error)
-                return render_template("register.html")
+                return render_template("register.html", invitation=invitation, token=token)
 
             u = User(username=username, email=email, password_hash=generate_password_hash(password))
             db.session.add(u)
+            invitation.used = True
             db.session.commit()
             session["user_id"] = u.id
             return redirect(url_for("index"))
 
-        return render_template("register.html")
+        return render_template("register.html", invitation=invitation, token=token)
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
@@ -212,6 +220,37 @@ def create_app():
             db.session.commit()
         session.clear()
         return redirect(url_for("index"))
+
+    # -----------------------------------------------------------------
+    # Invitaciones
+    # -----------------------------------------------------------------
+
+    @app.route("/invitaciones/nueva", methods=["POST"])
+    @login_required
+    def create_invitation():
+        validate_csrf()
+        email = request.form.get("email", "").strip().lower()
+        if "@" not in email or len(email) > 255:
+            flash("Email no válido.")
+            return redirect(url_for("index"))
+        if Invitation.query.filter_by(email=email, used=False).first():
+            flash(f"Ya existe una invitación pendiente para {email}.")
+            return redirect(url_for("index"))
+        token = secrets.token_urlsafe(32)
+        inv = Invitation(token=token, email=email)
+        db.session.add(inv)
+        db.session.commit()
+        link = url_for("register", token=token, _external=True)
+        flash(f"Enlace para {email}: {link}")
+        return redirect(url_for("index"))
+
+    @app.route("/invitaciones")
+    @login_required
+    def list_invitations():
+        invitations = Invitation.query.order_by(Invitation.created_at.desc()).all()
+        for inv in invitations:
+            inv.link = url_for("register", token=inv.token, _external=True)
+        return render_template("invitations.html", invitations=invitations)
 
     # -----------------------------------------------------------------
     # Páginas

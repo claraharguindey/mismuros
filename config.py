@@ -19,8 +19,6 @@ class Config:
     MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MB por request (límite duro de Flask)
     MAX_IMAGE_SIDE = 1600  # px — las imágenes más grandes se redimensionan al subir
 
-    # Cookies de sesión: solo accesibles por HTTP (no JS) y, en producción con
-    # HTTPS, marcadas como "secure" (ver SESSION_COOKIE_SECURE más abajo).
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"

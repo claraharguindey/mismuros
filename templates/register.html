@@ -1,19 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Registrarse{% endblock %}
 {% block content %}
-<h1>Registrarse</h1>
-<form method="post" class="form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Nombre de usuaria (se mostrará junto a tus contenidos)
-    <input type="text" name="username" required minlength="3" maxlength="60" autofocus>
-  </label>
-  <label>Email
-    <input type="email" name="email" required maxlength="255">
-  </label>
-  <label>Contraseña (mínimo 8 caracteres)
-    <input type="password" name="password" required minlength="8">
-  </label>
-  <button type="submit">crear cuenta</button>
-</form>
-<p><a href="{{ url_for('login') }}">ya tengo cuenta</a></p>
+{% if invalid_token %}
+  <div class="empty-state">
+    <h1>Enlace no válido</h1>
+    <p>Este enlace de invitación no existe o ya ha sido usado.</p>
+  </div>
+{% else %}
+  <h1>Registrarse</h1>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Nombre de usuaria (se mostrará junto a tus contenidos)
+      <input type="text" name="username" required minlength="3" maxlength="60" autofocus>
+    </label>
+    <label>Email
+      <input type="email" name="email" value="{{ invitation.email }}" required maxlength="255">
+    </label>
+    <label>Contraseña (mínimo 8 caracteres)
+      <input type="password" name="password" required minlength="8">
+    </label>
+    <button type="submit">crear cuenta</button>
+    <p><a href="{{ url_for('login') }}">ya tengo cuenta</a></p>
+  </form>
+{% endif %}
 {% endblock %}
