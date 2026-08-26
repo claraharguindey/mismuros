@@ -17,7 +17,7 @@ class Config:
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
     MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MB por request (límite duro de Flask)
-    MAX_IMAGE_SIDE = 1600  # px — las imágenes más grandes se redimensionan al subir
+    MAX_IMAGE_SIDE = 1600  # px - las imágenes más grandes se redimensionan al subir
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

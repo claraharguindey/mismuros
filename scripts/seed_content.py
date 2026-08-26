@@ -12,7 +12,7 @@ El CSV debe tener estas columnas (con cabecera):
 - page    : título de la página donde va el contenido. Si no existe, se crea.
 - title   : título del contenido.
 - body    : texto del contenido. Puede ser HTML simple (<p>, <strong>, etc.)
-            o texto plano — si no contiene ninguna etiqueta HTML, el script
+            o texto plano - si no contiene ninguna etiqueta HTML, el script
             lo envuelve automáticamente en párrafos.
 - tags    : palabras clave separadas por " | " (no por comas, para poder
             usar comas dentro del propio CSV sin líos). Ej: "memoria | archivo"

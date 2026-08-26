@@ -56,6 +56,12 @@
     </p>
   {% endif %}
 
+  <label class="checkbox-line">
+  <input type="checkbox" name="is_public" value="1"
+    {% if not content or content.is_public %}checked{% endif %}>
+público (visible sin iniciar sesión)
+</label>
+
   <button type="submit">{{ "guardar cambios" if content else "publicar" }}</button>
 </form>
 

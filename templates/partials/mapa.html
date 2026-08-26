@@ -15,7 +15,7 @@
       <h3>Sin ubicación</h3>
       <ul>
         {% for c in unlocated %}
-          <li><a href="{{ url_for('view_content', content_id=c.id) }}">{{ c.title }}</a> — {{ c.author.username }}</li>
+          <li><a href="{{ url_for('view_content', content_id=c.id) }}">{{ c.title }}</a> - {{ c.author.username }}</li>
         {% endfor %}
       </ul>
     </section>

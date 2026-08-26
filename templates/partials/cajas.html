@@ -15,7 +15,7 @@
         </p>
       {% endif %}
       <p class="meta">
-        — {{ c.author.username }}
+        - {{ c.author.username }}
         {% if user and user.id == c.author_id %}
           · <a href="{{ url_for('edit_content', content_id=c.id) }}">editar</a>
           · <form method="post" action="{{ url_for('delete_content', content_id=c.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este contenido?');">

@@ -34,7 +34,7 @@ def login_required(view):
 
 
 # ---------------------------------------------------------------------------
-# CSRF — protección mínima sin dependencias extra.
+# CSRF - protección mínima sin dependencias extra.
 # Se genera un token por sesión y se exige en cada POST que modifique datos.
 # ---------------------------------------------------------------------------
 

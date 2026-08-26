@@ -11,7 +11,6 @@ body {
   font-size: 14px;
   color: black;
   background-color: rgb(250, 251, 247);
-  overflow-x: scroll;
 }
 
 main {
@@ -353,38 +352,80 @@ a:hover {
 .detail {
   max-width: 40em;
 }
+
 .detail h1 {
-  font-size: 1.3em;
-  margin-bottom: 0.6em;
+  font-size: 1em;
 }
+
 .detail img {
   max-width: 100%;
   height: auto;
   margin-bottom: 1em;
   display: block;
 }
+
 .detail-body p,
 .detail-body ul,
 .detail-body ol,
 .detail-body blockquote {
   margin-top: 1em;
 }
+
 .detail-body blockquote {
   border-left: 1px solid rgba(0, 0, 0, 0.3);
   padding-left: 1em;
   color: rgba(0, 0, 0, 0.7);
 }
+
 .detail .tags {
   margin-top: 1.5em;
   font-size: 0.9em;
   color: rgba(0, 0, 0, 0.6);
 }
+
 .detail .meta {
   margin-top: 0.4em;
   font-size: 0.9em;
   color: rgba(0, 0, 0, 0.6);
 }
 
+.comment {
+  margin-bottom: 1.5em;
+  padding-bottom: 1.5em;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.comment img {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.6em;
+}
+
+.comment-body {
+  margin-bottom: 0.4em;
+  white-space: pre-wrap;
+}
+
+.comments label {
+  font-size: 0.9em;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.comments {
+  margin-top: 2em;
+  max-width: 40em;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+  padding-top: 1.5em;
+}
+
+.comments .empty {
+  margin-bottom: 1.5em;
+}
+.comments p.meta {
+    margin-top: 0.4em;
+    font-size: 0.9em;
+    color: rgba(0, 0, 0, 0.6);
+}
 /* --- glosario --- */
 
 .glosario-entrada {
@@ -485,6 +526,17 @@ a:hover {
   text-decoration: underline;
 }
 
+.checkbox-line {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4em;
+  justify-content: flex-start;
+}
+
+.form label.checkbox-line {
+  flex-direction: row;
+  align-items: center;
+}
 /* --- responsive --- */
 
 @media (max-width: 640px) {

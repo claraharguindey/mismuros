@@ -119,7 +119,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 `SESSION_COOKIE_SECURE=1` hace que la cookie de sesión solo viaje por HTTPS
-— actívalo únicamente cuando el certificado HTTPS (paso 3.7) ya esté
+- actívalo únicamente cuando el certificado HTTPS (paso 3.7) ya esté
 funcionando, si no el login dejará de funcionar.
 
 ### 3.5. Probar que arranca con Gunicorn (servidor de producción)
@@ -229,8 +229,8 @@ sudo systemctl restart archivo
 
 Toda la información de la app vive en dos sitios:
 
-- `instance/archivo.db` — base de datos (usuarias, páginas, contenidos, tags).
-- `static/uploads/` — imágenes subidas.
+- `instance/archivo.db` - base de datos (usuarias, páginas, contenidos, tags).
+- `static/uploads/` - imágenes subidas.
 
 Basta con copiar periódicamente esas dos rutas a otro sitio, por ejemplo:
 

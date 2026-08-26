@@ -22,14 +22,51 @@
   {% endif %}
 
   <p class="meta">
-    — {{ content.author.username }}
+    - {{ content.author.username }}
     {% if user and user.id == content.author_id %}
-      · <a href="{{ url_for('edit_content', content_id=content.id) }}">editar</a>
-      · <form method="post" action="{{ url_for('delete_content', content_id=content.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este contenido?');">
+      <a href="{{ url_for('edit_content', content_id=content.id) }}">editar</a>
+      <form method="post" action="{{ url_for('delete_content', content_id=content.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este contenido?');">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="link-button">eliminar</button>
         </form>
     {% endif %}
   </p>
 </article>
+
+<section class="comments">
+  {% if content.comments %}
+    {% for c in content.comments %}
+    <div class="comment">
+      {% if c.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' + c.image_filename) }}" alt="">
+      {% endif %}
+      <p class="comment-body">{{ c.body }}</p>
+      <p class="meta">
+        - {{ c.author.username }}, {{ c.created_at.strftime('%d.%m.%Y') }}
+        {% if user and user.id == c.author_id %}
+          <form method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este comentario?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button">eliminar</button>
+            </form>
+        {% endif %}
+      </p>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty">Todavía no hay comentarios.</p>
+  {% endif %}
+
+  {% if user %}
+  <form method="post" action="{{ url_for('add_comment', content_id=content.id) }}" class="form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Comentario
+      <textarea name="body" rows="3"></textarea>
+    </label>
+    <label>Imagen
+      <input type="file" name="image" accept="image/*">
+    </label>
+    <button type="submit">enviar</button>
+  </form>
+  {% endif %}
+</section>
 {% endblock %}

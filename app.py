@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import text
 
 from config import Config
-from models import db, User, Page, Content, Tag, Presence, Invitation
+from models import db, User, Page, Content, Tag, Presence, Invitation, Comment
 from utils import (
     current_user, login_required, get_csrf_token, validate_csrf,
     sanitize_html, slugify, save_image,
@@ -30,7 +30,6 @@ def create_app():
         db.create_all()
         ensure_schema()
 
-    # csrf_token() disponible directamente en las plantillas
     app.jinja_env.globals["csrf_token"] = get_csrf_token
 
     @app.context_processor
@@ -94,6 +93,8 @@ def create_app():
     @app.route("/contenido/<int:content_id>")
     def view_content(content_id):
         content = Content.query.get_or_404(content_id)
+        if not content.is_public and not current_user():
+            abort(404)
         return render_template("content_detail.html", content=content, page=content.page)
 
     @app.route("/p/<int:page_id>/latest")
@@ -139,7 +140,7 @@ def create_app():
 
     @app.route("/api/unping", methods=["POST"])
     def api_unping():
-        """Borra el registro de presencia de esta sesión — se llama al cerrar
+        """Borra el registro de presencia de esta sesión - se llama al cerrar
         la pestaña/navegar fuera (vía sendBeacon) y al cerrar sesión, para que
         el contador baje al momento en vez de esperar el minuto de margen."""
         vid = session.get("visit_id")
@@ -334,6 +335,7 @@ def create_app():
                 image_filename=image_filename,
                 latitude=latitude,
                 longitude=longitude,
+                is_public = request.form.get("is_public") == "1",
             )
             content.tags = resolve_tags(tags_raw)
             db.session.add(content)
@@ -391,6 +393,8 @@ def create_app():
             content.latitude = latitude
             content.longitude = longitude
             content.tags = resolve_tags(tags_raw)
+            content.is_public = request.form.get("is_public") == "1"  # añade aquí
+            
             db.session.commit()
             return redirect(url_for("view_page", page_id=page.id))
 
@@ -407,6 +411,50 @@ def create_app():
         db.session.delete(content)
         db.session.commit()
         return redirect(url_for("view_page", page_id=page_id))
+
+    # -----------------------------------------------------------------
+    # Comentarios
+    # -----------------------------------------------------------------
+    @app.route("/contenido/<int:content_id>/comentar", methods=["POST"])
+    @login_required
+    def add_comment(content_id):
+        validate_csrf()
+        content = Content.query.get_or_404(content_id)
+        body = request.form.get("body", "").strip()
+
+        image_file = request.files.get("image")
+        image_filename = None
+        try:
+            image_filename = save_image(image_file)
+        except ValueError as e:
+            flash(str(e))
+            return redirect(url_for("view_content", content_id=content_id))
+
+        if not body and not image_filename:
+            flash("El comentario debe tener texto o imagen.")
+            return redirect(url_for("view_content", content_id=content_id))
+
+        comment = Comment(
+            content_id=content.id,
+            author_id=current_user().id,
+            body=body,
+            image_filename=image_filename,
+        )
+        db.session.add(comment)
+        db.session.commit()
+        return redirect(url_for("view_content", content_id=content_id))
+
+    @app.route("/comentario/<int:comment_id>/eliminar", methods=["POST"])
+    @login_required
+    def delete_comment(comment_id):
+        validate_csrf()
+        comment = Comment.query.get_or_404(comment_id)
+        if comment.author_id != current_user().id:
+            abort(403)
+        content_id = comment.content_id
+        db.session.delete(comment)
+        db.session.commit()
+        return redirect(url_for("view_content", content_id=content_id))
 
     # -----------------------------------------------------------------
     # Autocompletado de tags
@@ -437,6 +485,8 @@ def ensure_schema():
         db.session.execute(text("ALTER TABLE content ADD COLUMN latitude FLOAT"))
     if "longitude" not in existing:
         db.session.execute(text("ALTER TABLE content ADD COLUMN longitude FLOAT"))
+    if "is_public" not in existing:
+        db.session.execute(text("ALTER TABLE content ADD COLUMN is_public BOOLEAN DEFAULT 1"))
     db.session.commit()
 
 
