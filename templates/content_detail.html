@@ -23,6 +23,7 @@
 
   <p class="meta">
     - {{ content.author.username }}
+    / <a href="https://t.me/share/url?url={{ request.url | urlencode }}&text={{ content.title | urlencode }}" target="_blank">compartir en telegram</a>
     {% if user and user.id == content.author_id %}
       <a href="{{ url_for('edit_content', content_id=content.id) }}">editar</a>
       <form method="post" action="{{ url_for('delete_content', content_id=content.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar este contenido?');">
