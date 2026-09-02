@@ -99,15 +99,30 @@ def create_app():
 
     @app.route("/p/<int:page_id>/latest")
     def page_latest(page_id):
-        """Usado por static/js/notify.js para detectar contenido nuevo."""
         latest = (
             Content.query.filter_by(page_id=page_id)
-            .order_by(Content.id.desc())
+            .order_by(Content.updated_at.desc())
             .first()
         )
+        latest_comment = (
+            db.session.query(Comment)
+            .join(Content)
+            .filter(Content.page_id == page_id)
+            .order_by(Comment.created_at.desc())
+            .first()
+        )
+        latest_at = None
+        if latest and latest_comment:
+            latest_at = max(latest.updated_at, latest_comment.created_at).isoformat()
+        elif latest:
+            latest_at = latest.updated_at.isoformat()
+        elif latest_comment:
+            latest_at = latest_comment.created_at.isoformat()
+
         return jsonify({
             "latest_id": latest.id if latest else 0,
             "title": latest.title if latest else None,
+            "latest_at": latest_at,
         })
 
     @app.route("/api/ping", methods=["POST"])
@@ -148,7 +163,17 @@ def create_app():
             Presence.query.filter_by(session_key=vid).delete()
             db.session.commit()
         return jsonify({"ok": True})
-
+    
+    @app.route("/paginas/<int:page_id>/eliminar", methods=["POST"])
+    @login_required
+    def delete_page(page_id):
+        validate_csrf()
+        page = Page.query.get_or_404(page_id)
+        if page.created_by != current_user().id:
+            abort(403)
+        db.session.delete(page)
+        db.session.commit()
+        return redirect(url_for("index"))
     # -----------------------------------------------------------------
     # Autenticación
     # -----------------------------------------------------------------
@@ -440,6 +465,8 @@ def create_app():
             body=body,
             image_filename=image_filename,
         )
+        content.updated_at = datetime.now(timezone.utc)
+
         db.session.add(comment)
         db.session.commit()
         return redirect(url_for("view_content", content_id=content_id))

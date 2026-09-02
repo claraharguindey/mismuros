@@ -3,12 +3,23 @@
 
 {% block pageselector %}
 <form class="page-select-form">
-  <select name="_go" onchange="window.location.href=this.value">
+  <select name="_go" id="page-select" data-current-page="{{ page.id }}" onchange="window.location.href=this.value">
     {% for p in pages %}
-      <option value="{{ url_for('view_page', page_id=p.id, view=view) }}" {% if p.id == page.id %}selected{% endif %}>{{ p.title }} ({{ p.item_count }} item{{ 's' if p.item_count != 1 else '' }})</option>
+    <option
+      value="{{ url_for('view_page', page_id=p.id, view=view) }}"
+      data-page-id="{{ p.id }}"
+      {% if p.id == page.id %}selected{% endif %}>
+      {{ p.title }} ({{ p.item_count }} item{{ 's' if p.item_count != 1 else '' }})
+    </option>
     {% endfor %}
   </select>
 </form>
+{% if user and page.created_by == user.id %}
+  <form method="post" action="{{ url_for('delete_page', page_id=page.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar esta página y todo su contenido?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="link-button">eliminar página</button>
+  </form>
+{% endif %}
 {% endblock %}
 
 {% block content %}

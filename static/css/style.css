@@ -537,6 +537,15 @@ a:hover {
   flex-direction: row;
   align-items: center;
 }
+
+.item-new {
+  background-color: #e1ff89;
+}
+
+#page-select.has-new {
+ background-color: #e1ff89;
+}
+
 /* --- responsive --- */
 
 @media (max-width: 640px) {
