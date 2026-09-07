@@ -14,7 +14,9 @@
       <p class="excerpt">{{ c.excerpt() }}</p>
       {% if c.tags %}
         <p class="tags">
-          {% for t in c.tags %}{{ t.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+          {% for t in c.tags %}
+            <span class="tag-filter" data-tag="{{ t.slug }}">{{ t.name }}</span>{% if not loop.last %}, {% endif %}
+          {% endfor %}
         </p>
       {% endif %}
       <p class="meta">

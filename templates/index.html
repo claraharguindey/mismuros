@@ -33,6 +33,8 @@
 <p class="page-description">{{ page.description }}</p>
 {% endif %}
 
+<input type="text" id="filtro" placeholder="filtra por etiquetas (separadas, por, comas)..." style="margin-bottom: 1.5em; font-family: inherit; font-size: 1em; padding: 0.3em; border: none; border-bottom: 1px solid rgba(0,0,0,0.4); background: transparent; width: 20em;">
+
 {% if view == "cajas" %}
   {% include "partials/cajas.html" %}
 {% elif view == "diagrama" %}
