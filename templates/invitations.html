@@ -41,4 +41,21 @@
 {% else %}
   <p class="empty" style="margin-top: 1.5em;">Todavía no hay invitaciones.</p>
 {% endif %}
+
+<h2 style="margin-top: 2em; font-weight: normal;">Restablecer contraseña</h2>
+<form id="reset-form" class="form">
+  <label>Email de la usuaria
+    <input type="email" id="reset-email" required maxlength="255">
+  </label>
+  <button type="submit">generar enlace</button>
+</form>
+
+<script>
+document.getElementById("reset-form").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const email = document.getElementById("reset-email").value.trim();
+  window.location.href = "/reset/generar/" + encodeURIComponent(email);
+});
+</script>
+
 {% endblock %}
