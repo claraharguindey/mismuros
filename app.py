@@ -54,7 +54,8 @@ def create_app():
         page = Page.query.get_or_404(page_id)
         pages = Page.query.order_by(Page.title.asc()).all()
         page_counts = dict(
-            db.session.query(Content.page_id, db.func.count(Content.id)).group_by(Content.page_id).all()
+            db.session.query(Content.page_id, db.func.count(
+                Content.id)).group_by(Content.page_id).all()
         )
         for p in pages:
             p.item_count = page_counts.get(p.id, 0)
@@ -68,16 +69,19 @@ def create_app():
             .all()
         )
 
-        context = {"page": page, "pages": pages, "view": view, "contents": contents}
+        context = {"page": page, "pages": pages,
+                   "view": view, "contents": contents}
 
         if view == "diagrama":
             graph = build_diagram(contents)
             context["graph"] = graph
             context["graph_json"] = json.dumps(graph)
         elif view == "mapa":
-            located = [c for c in contents if c.latitude is not None and c.longitude is not None]
+            located = [
+                c for c in contents if c.latitude is not None and c.longitude is not None]
             context["located"] = located
-            context["unlocated"] = [c for c in contents if c.latitude is None or c.longitude is None]
+            context["unlocated"] = [
+                c for c in contents if c.latitude is None or c.longitude is None]
             context["located_json"] = json.dumps([
                 {
                     "lat": c.latitude, "lng": c.longitude, "title": c.title,
@@ -113,7 +117,8 @@ def create_app():
         )
         latest_at = None
         if latest and latest_comment:
-            latest_at = max(latest.updated_at, latest_comment.created_at).isoformat()
+            latest_at = max(latest.updated_at,
+                            latest_comment.created_at).isoformat()
         elif latest:
             latest_at = latest.updated_at.isoformat()
         elif latest_comment:
@@ -138,7 +143,8 @@ def create_app():
         if p:
             p.last_seen = datetime.now(timezone.utc)
         else:
-            db.session.add(Presence(session_key=vid, last_seen=datetime.now(timezone.utc)))
+            db.session.add(
+                Presence(session_key=vid, last_seen=datetime.now(timezone.utc)))
 
         # Limpieza ligera de sesiones muy antiguas, para que la tabla no crezca sin límite.
         stale = datetime.now(timezone.utc) - timedelta(days=1)
@@ -163,7 +169,7 @@ def create_app():
             Presence.query.filter_by(session_key=vid).delete()
             db.session.commit()
         return jsonify({"ok": True})
-    
+
     @app.route("/paginas/<int:page_id>/eliminar", methods=["POST"])
     @login_required
     def delete_page(page_id):
@@ -174,6 +180,33 @@ def create_app():
         db.session.delete(page)
         db.session.commit()
         return redirect(url_for("index"))
+
+    @app.route("/reset/<token>", methods=["GET", "POST"])
+    def reset_password(token):
+        user = User.query.filter_by(reset_token=token).first_or_404()
+        if request.method == "POST":
+            validate_csrf()
+            password = request.form.get("password", "")
+            if len(password) < 8:
+                flash("La contraseña debe tener al menos 8 caracteres.")
+                return render_template("reset_password.html", token=token)
+            user.password_hash = generate_password_hash(password)
+            user.reset_token = None
+            db.session.commit()
+            flash("Contraseña actualizada. Ya puedes entrar.")
+            return redirect(url_for("login"))
+        return render_template("reset_password.html", token=token)
+
+    @app.route("/reset/generar/<email>")
+    @login_required
+    def generate_reset(email):
+        user = User.query.filter_by(email=email).first_or_404()
+        token = secrets.token_urlsafe(32)
+        user.reset_token = token
+        db.session.commit()
+        link = url_for("reset_password", token=token, _external=True)
+        return f"<p style='font-family:monospace;padding:2em'><a href='{link}'>{link}</a></p>"
+
     # -----------------------------------------------------------------
     # Autenticación
     # -----------------------------------------------------------------
@@ -184,7 +217,8 @@ def create_app():
             return redirect(url_for("index"))
 
         token = request.args.get("token") or request.form.get("token")
-        invitation = Invitation.query.filter_by(token=token, used=False).first() if token else None
+        invitation = Invitation.query.filter_by(
+            token=token, used=False).first() if token else None
 
         if not invitation:
             return render_template("register.html", invalid_token=True)
@@ -211,7 +245,8 @@ def create_app():
                 flash(error)
                 return render_template("register.html", invitation=invitation, token=token)
 
-            u = User(username=username, email=email, password_hash=generate_password_hash(password))
+            u = User(username=username, email=email,
+                     password_hash=generate_password_hash(password))
             db.session.add(u)
             invitation.used = True
             db.session.commit()
@@ -274,7 +309,8 @@ def create_app():
     @app.route("/invitaciones")
     @login_required
     def list_invitations():
-        invitations = Invitation.query.order_by(Invitation.created_at.desc()).all()
+        invitations = Invitation.query.order_by(
+            Invitation.created_at.desc()).all()
         for inv in invitations:
             inv.link = url_for("register", token=inv.token, _external=True)
         return render_template("invitations.html", invitations=invitations)
@@ -294,7 +330,8 @@ def create_app():
                 flash("El título de la página es obligatorio (máx. 200 caracteres).")
                 return render_template("create_page.html")
 
-            page = Page(title=title, description=description or None, created_by=current_user().id)
+            page = Page(title=title, description=description or None,
+                        created_by=current_user().id)
             # Si es la primera página que se crea en toda la web, se marca como inicial.
             if Page.query.count() == 0:
                 page.is_default = True
@@ -343,8 +380,10 @@ def create_app():
             if not error:
                 try:
                     image_filename = save_image(image_file)
-                    latitude = parse_coord(request.form.get("latitude"), -90, 90, "La latitud")
-                    longitude = parse_coord(request.form.get("longitude"), -180, 180, "La longitud")
+                    latitude = parse_coord(request.form.get(
+                        "latitude"), -90, 90, "La latitud")
+                    longitude = parse_coord(request.form.get(
+                        "longitude"), -180, 180, "La longitud")
                 except ValueError as e:
                     error = str(e)
 
@@ -360,7 +399,7 @@ def create_app():
                 image_filename=image_filename,
                 latitude=latitude,
                 longitude=longitude,
-                is_public = request.form.get("is_public") == "1",
+                is_public=request.form.get("is_public") == "1",
             )
             content.tags = resolve_tags(tags_raw)
             db.session.add(content)
@@ -402,8 +441,10 @@ def create_app():
                         new_image_filename = uploaded
                     elif remove_image:
                         new_image_filename = None
-                    latitude = parse_coord(request.form.get("latitude"), -90, 90, "La latitud")
-                    longitude = parse_coord(request.form.get("longitude"), -180, 180, "La longitud")
+                    latitude = parse_coord(request.form.get(
+                        "latitude"), -90, 90, "La latitud")
+                    longitude = parse_coord(request.form.get(
+                        "longitude"), -180, 180, "La longitud")
                 except ValueError as e:
                     error = str(e)
 
@@ -418,8 +459,9 @@ def create_app():
             content.latitude = latitude
             content.longitude = longitude
             content.tags = resolve_tags(tags_raw)
-            content.is_public = request.form.get("is_public") == "1"  # añade aquí
-            
+            content.is_public = request.form.get(
+                "is_public") == "1"  # añade aquí
+
             db.session.commit()
             return redirect(url_for("view_page", page_id=page.id))
 
@@ -493,7 +535,8 @@ def create_app():
         if not q:
             return jsonify([])
         query_slug = slugify(q)
-        matches = Tag.query.filter(Tag.slug.like(f"{query_slug}%")).order_by(Tag.name.asc()).limit(10).all()
+        matches = Tag.query.filter(Tag.slug.like(f"{query_slug}%")).order_by(
+            Tag.name.asc()).limit(10).all()
         return jsonify([t.name for t in matches])
 
     return app
@@ -507,13 +550,22 @@ def ensure_schema():
     """Mini-migración para SQLite: añade columnas nuevas a bases de datos
     creadas con una versión anterior del modelo, sin perder los datos.
     Solo se usa para añadidos sencillos de columnas nullable."""
-    existing = {row[1] for row in db.session.execute(text("PRAGMA table_info(content)"))}
+    existing_user = {row[1] for row in db.session.execute(
+        text("PRAGMA table_info(user)"))}
+    if "reset_token" not in existing_user:
+        db.session.execute(
+            text("ALTER TABLE user ADD COLUMN reset_token VARCHAR(64)"))
+    existing = {row[1] for row in db.session.execute(
+        text("PRAGMA table_info(content)"))}
     if "latitude" not in existing:
-        db.session.execute(text("ALTER TABLE content ADD COLUMN latitude FLOAT"))
+        db.session.execute(
+            text("ALTER TABLE content ADD COLUMN latitude FLOAT"))
     if "longitude" not in existing:
-        db.session.execute(text("ALTER TABLE content ADD COLUMN longitude FLOAT"))
+        db.session.execute(
+            text("ALTER TABLE content ADD COLUMN longitude FLOAT"))
     if "is_public" not in existing:
-        db.session.execute(text("ALTER TABLE content ADD COLUMN is_public BOOLEAN DEFAULT 1"))
+        db.session.execute(
+            text("ALTER TABLE content ADD COLUMN is_public BOOLEAN DEFAULT 1"))
     db.session.commit()
 
 
@@ -598,6 +650,7 @@ def build_glossary(contents):
 
 app = create_app()
 
+
 @app.cli.command("crear-admin")
 @click.argument("username")
 @click.argument("email")
@@ -612,6 +665,7 @@ def crear_admin(username, email, password):
         db.session.add(u)
         db.session.commit()
         print(f"Usuaria {username} creada.")
-        
+
+
 if __name__ == "__main__":
     app.run(debug=True)

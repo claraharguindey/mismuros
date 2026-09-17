@@ -21,6 +21,7 @@ class User(db.Model):
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=now)
+    reset_token = db.Column(db.String(64), nullable=True, unique=True)
 
     contents = db.relationship("Content", backref="author", lazy=True)
 
