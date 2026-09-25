@@ -69,8 +69,9 @@ def create_app():
             .all()
         )
 
-        context = {"page": page, "pages": pages,
-                   "view": view, "contents": contents}
+        featured = [t.strip().lower() for t in page.featured_tags.split(
+            ',')] if page.featured_tags else []
+        context = {"page": page, "pages": pages, "view": view, "contents": contents, "featured": featured}
 
         if view == "diagrama":
             graph = build_diagram(contents)
@@ -309,7 +310,8 @@ def create_app():
     @app.route("/invitaciones")
     @login_required
     def list_invitations():
-        invitations = Invitation.query.order_by(Invitation.created_at.desc()).all()
+        invitations = Invitation.query.order_by(
+            Invitation.created_at.desc()).all()
         for inv in invitations:
             inv.link = url_for("register", token=inv.token, _external=True)
         users = User.query.order_by(User.username.asc()).all()
@@ -349,6 +351,27 @@ def create_app():
         page.is_default = True
         db.session.commit()
         return redirect(url_for("view_page", page_id=page.id))
+
+    @app.route("/paginas/<int:page_id>/editar", methods=["GET", "POST"])
+    @login_required
+    def edit_page(page_id):
+        page = Page.query.get_or_404(page_id)
+        if page.created_by != current_user().id:
+            abort(403)
+        if request.method == "POST":
+            validate_csrf()
+            title = request.form.get("title", "").strip()
+            if not title or len(title) > 200:
+                flash("El título es obligatorio (máx. 200 caracteres).")
+                return render_template("edit_page.html", page=page)
+            page.title = title
+            page.description = request.form.get(
+                "description", "").strip() or None
+            page.featured_tags = request.form.get(
+                "featured_tags", "").strip() or None
+            db.session.commit()
+            return redirect(url_for("view_page", page_id=page.id))
+        return render_template("edit_page.html", page=page)
 
     # -----------------------------------------------------------------
     # Contenidos
@@ -566,6 +589,11 @@ def ensure_schema():
     if "is_public" not in existing:
         db.session.execute(
             text("ALTER TABLE content ADD COLUMN is_public BOOLEAN DEFAULT 1"))
+    existing_page = {row[1] for row in db.session.execute(
+        text("PRAGMA table_info(page)"))}
+    if "featured_tags" not in existing_page:
+        db.session.execute(
+            text("ALTER TABLE page ADD COLUMN featured_tags TEXT"))
     db.session.commit()
 
 

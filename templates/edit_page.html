@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Editar página{% endblock %}
+{% block content %}
+<h1>Editar página</h1>
+<form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Título
+        <input type="text" name="title" required maxlength="200" value="{{ page.title }}" autofocus>
+    </label>
+    <label>Descripción (opcional)
+        <textarea name="description" maxlength="500" rows="3">{{ page.description or '' }}</textarea>
+    </label>
+    <label>Tags destacados (separados por comas)
+        <input type="text" name="featured_tags" maxlength="500" value="{{ page.featured_tags or '' }}"
+            placeholder="archivo, bomba, nube">
+    </label>
+    <button type="submit">guardar cambios</button>
+</form>
+{% endblock %}

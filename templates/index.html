@@ -5,27 +5,27 @@
 <form class="page-select-form">
   <select name="_go" id="page-select" data-current-page="{{ page.id }}" onchange="window.location.href=this.value">
     {% for p in pages %}
-    <option
-      value="{{ url_for('view_page', page_id=p.id, view=view) }}"
-      data-page-id="{{ p.id }}"
-      {% if p.id == page.id %}selected{% endif %}>
+    <option value="{{ url_for('view_page', page_id=p.id, view=view) }}" data-page-id="{{ p.id }}" {% if p.id==page.id
+      %}selected{% endif %}>
       {{ p.title }} ({{ p.item_count }} item{{ 's' if p.item_count != 1 else '' }})
     </option>
     {% endfor %}
   </select>
 </form>
 {% if user and page.created_by == user.id %}
-  <form method="post" action="{{ url_for('delete_page', page_id=page.id) }}" class="inline-form" onsubmit="return confirm('¿Eliminar esta página y todo su contenido?');">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" class="link-button">eliminar página</button>
-  </form>
+<a href="{{ url_for('edit_page', page_id=page.id) }}" class="link-button">editar página</a>
+<form method="post" action="{{ url_for('delete_page', page_id=page.id) }}" class="inline-form"
+  onsubmit="return confirm('¿Eliminar esta página y todo su contenido?');">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="link-button">eliminar página</button>
+</form>
 {% endif %}
 {% endblock %}
 
 {% block content %}
 <section class="view-switch">
   {% for v in ["cajas", "diagrama", "mapa", "glosario"] %}
-    <a href="{{ url_for('view_page', page_id=page.id, view=v) }}" class="{{ 'active' if v == view else '' }}">{{ v }}</a>
+  <a href="{{ url_for('view_page', page_id=page.id, view=v) }}" class="{{ 'active' if v == view else '' }}">{{ v }}</a>
   {% endfor %}
 </section>
 
@@ -33,15 +33,21 @@
 <p class="page-description">{{ page.description }}</p>
 {% endif %}
 
-<input type="text" id="filtro" placeholder="filtra por etiquetas (separadas, por, comas)..." style="margin-bottom: 1.5em; font-family: inherit; font-size: 1em; padding: 0.3em; border: none; border-bottom: 1px solid rgba(0,0,0,0.4); background: transparent; width: 20em;">
+<input type="text" id="filtro" placeholder="filtra por etiquetas (separadas, por, comas)..."
+  style="margin-bottom: 1.5em; font-family: inherit; font-size: 1em; padding: 0.3em; border: none; border-bottom: 1px solid rgba(0,0,0,0.4); background: transparent; width: 20em;">
 
 {% if view == "cajas" %}
-  {% include "partials/cajas.html" %}
+{% include "partials/cajas.html" %}
 {% elif view == "diagrama" %}
-  {% include "partials/graph.html" %}
+{% if page.featured_tags %}
+<script>
+  window.__FEATURED_TAGS__ = {{ page.featured_tags.split(',') | map('trim') | map('lower') | list | tojson | safe }};
+</script>
+{% endif %}
+{% include "partials/graph.html" %}
 {% elif view == "mapa" %}
-  {% include "partials/mapa.html" %}
+{% include "partials/mapa.html" %}
 {% elif view == "glosario" %}
-  {% include "partials/glosario.html" %}
+{% include "partials/glosario.html" %}
 {% endif %}
 {% endblock %}

@@ -15,7 +15,7 @@
       {% if c.tags %}
         <p class="tags">
           {% for t in c.tags %}
-            <span class="tag-filter" data-tag="{{ t.slug }}">{{ t.name }}</span>{% if not loop.last %}, {% endif %}
+            <span class="tag-filter {% if t.name.lower() in featured %}featured-tag{% endif %}" data-tag="{{ t.slug }}">{{ t.name }}</span>{% if not loop.last %}, {% endif %}
           {% endfor %}
         </p>
       {% endif %}

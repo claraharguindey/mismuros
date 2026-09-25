@@ -526,6 +526,10 @@ a:hover {
 .tag-suggestions span:hover {
   text-decoration: underline;
 }
+.tag-filter.featured-tag {
+  background: #e1ff89;
+  color: #4f5cd6;
+}
 
 .checkbox-line {
   flex-direction: row;
