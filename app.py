@@ -309,11 +309,11 @@ def create_app():
     @app.route("/invitaciones")
     @login_required
     def list_invitations():
-        invitations = Invitation.query.order_by(
-            Invitation.created_at.desc()).all()
+        invitations = Invitation.query.order_by(Invitation.created_at.desc()).all()
         for inv in invitations:
             inv.link = url_for("register", token=inv.token, _external=True)
-        return render_template("invitations.html", invitations=invitations)
+        users = User.query.order_by(User.username.asc()).all()
+        return render_template("invitations.html", invitations=invitations, users=users)
 
     # -----------------------------------------------------------------
     # Páginas

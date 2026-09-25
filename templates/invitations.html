@@ -50,6 +50,26 @@
   <button type="submit">generar enlace</button>
 </form>
 
+<h2 style="margin-top: 2em; font-weight: normal;">Usuarias registradas</h2>
+{% if users %}
+  <table style="margin-top: 1em; border-collapse: collapse; width: 100%;">
+    <thead>
+      <tr>
+        <th style="text-align: left; padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.2);">Usuario</th>
+        <th style="text-align: left; padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.2);">Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td style="padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.08);">{{ u.username }}</td>
+        <td style="padding: 0.4em 0; border-bottom: 1px solid rgba(0,0,0,0.08);">{{ u.email }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
 <script>
 document.getElementById("reset-form").addEventListener("submit", function(e) {
   e.preventDefault();
