@@ -30,6 +30,18 @@ def create_app():
         db.create_all()
         ensure_schema()
 
+        admin_user = os.environ.get("ADMIN_USER")
+        admin_email = os.environ.get("ADMIN_EMAIL")
+        admin_pass = os.environ.get("ADMIN_PASSWORD")
+        if admin_user and admin_email and admin_pass:
+            if not User.query.filter_by(username=admin_user).first():
+                db.session.add(User(
+                    username=admin_user,
+                    email=admin_email.strip().lower(),
+                    password_hash=generate_password_hash(admin_pass),
+                ))
+                db.session.commit()
+
     app.jinja_env.globals["csrf_token"] = get_csrf_token
 
     @app.context_processor
