@@ -30,17 +30,24 @@ def create_app():
         db.create_all()
         ensure_schema()
 
+        # Usuaria inicial opcional, a partir de variables de entorno.
+        # Solo se crea si no existe ya.
         admin_user = os.environ.get("ADMIN_USER")
         admin_email = os.environ.get("ADMIN_EMAIL")
         admin_pass = os.environ.get("ADMIN_PASSWORD")
         if admin_user and admin_email and admin_pass:
-            if not User.query.filter_by(username=admin_user).first():
+            if User.query.filter_by(username=admin_user).first():
+                print(f"[admin] {admin_user} ya existe, no se crea", flush=True)
+            else:
                 db.session.add(User(
                     username=admin_user,
                     email=admin_email.strip().lower(),
                     password_hash=generate_password_hash(admin_pass),
                 ))
                 db.session.commit()
+                print(f"[admin] {admin_user} creada", flush=True)
+        else:
+            print("[admin] faltan variables ADMIN_*", flush=True)
 
     app.jinja_env.globals["csrf_token"] = get_csrf_token
 
