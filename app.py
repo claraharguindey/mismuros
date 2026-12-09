@@ -21,6 +21,9 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     os.makedirs(os.path.join(app.root_path, "instance"), exist_ok=True)
 
@@ -30,8 +33,6 @@ def create_app():
         db.create_all()
         ensure_schema()
 
-        # Usuaria inicial opcional, a partir de variables de entorno.
-        # Solo se crea si no existe ya.
         admin_user = os.environ.get("ADMIN_USER")
         admin_email = os.environ.get("ADMIN_EMAIL")
         admin_pass = os.environ.get("ADMIN_PASSWORD")
@@ -166,7 +167,7 @@ def create_app():
             db.session.add(
                 Presence(session_key=vid, last_seen=datetime.now(timezone.utc)))
 
-        # Limpieza ligera de sesiones muy antiguas, para que la tabla no crezca sin límite.
+
         stale = datetime.now(timezone.utc) - timedelta(days=1)
         Presence.query.filter(Presence.last_seen < stale).delete()
 
